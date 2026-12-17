@@ -1,0 +1,109 @@
+Selected Codex tool record for the weighted sphere extension · 17 December 2026 UTC
+Private paths, unrelated tasks, identifiers, setup wrappers and intervening text
+omitted. The suggestion to retain the two real parity weights and use spherical
+degree came from a separate agent. The exploratory run below compared three
+denominators before the registered rational check. See spherical.md for proof.
+
+07:29:23  scalar sharpness write excerpt
+The following smooth potentials and fields on the plane give equality in (2):
+$$
+H=(1+r^2)^2+4br^2,\\quad
+a=-4bz/H,\\quad q=2(1+r^2)/H,
+\\qquad u=H^{-1/2},\\quad v=-z H^{-1/2}.
+$$
+The control $a$ is complex. Both $a$ and $q$ are in $L^2$, and $u,v\\in L^4$. Direct differentiation gives
+$$
+D u=a u+qv,\\qquad D\\bar v=-a\\bar v-q\\bar u.
+$$
+Thus for $S=\\sqrt q R_a\\sqrt q$ we have $S(\\sqrt q v)=\\sqrt q u$ and $S^*(\\sqrt q u)=\\sqrt q v$. These are nonzero $L^2$ vectors and give $\\|S\\|\\ge1$.
+
+07:31:02  exploratory calculation excerpt
+def F(x,i,mode=0):
+ def fun(t):
+  m=np.exp(t)
+  a=1+(1-z)*(m-.5)
+  b=1+2*m*(1-z)
+  if mode==1:a-=m*z*(1-z)/(2*m*(1-z)+1)
+  f=(W*.5/np.sqrt(a*b)).sum()
+  if mode==2:
+   y=(1-z[:,None])*(1-Z)/2
+   v=m*(1-z[:,None])+(1-y)/2
+   f0=(b[:,None]-(m+.5)*y-.5*(v-np.sqrt(v**2-2*m*z[:,None]*y)))
+   y=(1-z[:,None])*np.sin((Z+1)*np.pi/4)**2
+   v=m*(1-z[:,None])+(1-y)/2
+   f0=(b[:,None]-(m+.5)*y-.5*(v-np.sqrt(v**2-2*m*z[:,None]*y)))
+   f=(W[:,None]*W[None,:]*.25/f0).sum()
+  return x/m-A[i]*f
+ r=minimize_scalar(fun,bounds=(-8,6),method='bounded')
+ return -r.fun, np.exp(r.x)
+for mode in (0,1,2):
+ def obj(v):
+  x,y=v
+  f,_=F(x,0,mode)
+  g,_=F(y,1,mode)
+  return 1.125*(x+y)-.75*np.sqrt(x*y)+1.5*np.sqrt(max(0,f*g))
+ r=minimize(obj,[1.8,.8],bounds=[(0,8)]*2,options={'ftol':1e-12})
+ print(r.x,r.fun,F(r.x[0],0,mode),F(r.x[1],1,mode))
+
+07:31:12  exploratory output
+[1.88533505 0.93164291] 4.370546611169409 (np.float64(0.556544116178077), np.float64(2.2897652741547105)) (np.float64(3.849089698177355), np.float64(0.4821115340198162))
+[1.91864777 0.94352403] 4.509772228833862 (np.float64(0.5932383885497811), np.float64(2.2477394781371456)) (np.float64(3.9595001216215), np.float64(0.49183850247757566))
+[1.97578137 0.9532568 ] 4.592771739452392 (np.float64(0.5930404192580613), np.float64(2.2692608401558756)) (np.float64(4.0577422942903585), np.float64(0.4900221638653734))
+
+07:32:13  gate write
+cat >>materials/gate.md <<'MD'
+
+Second analytical check. Keep the scalar bound. Use real-linear weighted singular vectors, spherical degree and the relative directions of the two real parity terms. After numerical exploration of this new objective, test a lower bound of 4.59 using outward estimates of the spherical integral and a rational verification over both diagonal costs. The numerical exploratory minimum near 4.593 does not suffice. Preserve failures. No assumptions on alignment with a chosen parity are permitted.
+MD
+
+07:32:13  verification code excerpt
+def average(cells,p,q):
+    a,b,c=4*p*p,q*q,4*p*q
+    total=0
+    for z,y,f,g,h in cells:
+        radical=R*(a*f+b*g+c*h)
+        # ceil of root rounded up even on exact squares.
+        denom=3*q*R+6*p*z-(4*p+q)*y+isqrt(radical)+1
+        assert denom>0
+        total+=(4*q*R**2)//denom
+    return Q(total,len(cells)*R)
+
+07:32:13  verification run
+await eval(load("or9run"))('sphere.py >sphere.txt && cat sphere.txt',1,{yield_time_ms:100})
+
+07:32:27  output
+mean grid 112 lines per speed 177
+verified J >= 459/100 boxes 125 max depth 7
+
+07:33:58  proof write excerpt
+Write $S=|u|^2+|v|^2$, $a=2u\\bar v/S$ and $b=(u^2+\\bar v^2)/S$ on $S>0$. The determinant becomes
+$$
+ -\\frac{\\det(w,Dw)}S=h a+k X_s+(h_r+k_r b)/N.
+$$
+As vectors in the real plane,
+$$
+ |a|^2=1-Z_s^2,\\qquad |b|^2=1-Y_s^2,\\qquad
+ \\Im(\\bar a b)=Z_s Y_s.
+$$
+The first two equalities and the square of the last one follow by direct expansion. For $m>0$, bound the squared modulus by
+$$
+ \\left[(h^2+k^2)/m+q^2/N^2\\right]D_m(n).
+$$
+To see this, take a real unit direction and bound the squared projection by weighted Cauchy–Schwarz. The contributions of the two terms along the real axis are bounded by $m X_s^2+1/2$. The other two give at most the largest eigenvalue of $m a a^t+b b^t/2$. Its trace is $V=m(1-Z_s^2)+(1-Y_s^2)/2$ and determinant is $mZ_s^2Y_s^2/2$. Thus we may use
+$$
+ D_m=mX_s^2+\\tfrac12+\\tfrac12\\big[V+\\sqrt{V^2-2m Z_s^2Y_s^2}\\big].
+$$
+In particular $1/D_m$ is continuous and positive. Apply (7) with this weight and set
+$$
+ L(m)=\\frac1{4\\pi}\\int_{\\mathbb S^2}D_m^{-1}\\,d\\omega .
+$$
+We obtain
+$$
+ \\left[4\\pi c L(m)-\\frac{\\|h\\|_2^2+\\|k\\|_2^2}{m}\\right]N^2\\le \\|q\\|_2^2 .
+\\tag{8}
+$$
+The estimate holds also for $N=0$. By approximation it holds for the actual rough diagonal and nonnegative weights. Smooth nonnegative compact approximations to the entries suffice.
+
+07:33:59  time and size output
+Thu Dec 17 07:33:59 UTC 2026
+10582 materials/spherical.md

@@ -1,0 +1,85 @@
+Selected Codex tool record · parity exclusion, 17 December 2026 UTC
+Private paths, identifiers, unrelated work, wrappers and intervening text omitted.
+First estimates used a common weight on both components. Later estimates split
+the traceless diagonal. The last replay is from the independent review.
+
+07:38:01 exploratory input excerpt
+def vals(x,y):
+ d=f(.5*x,B)
+ e=f(y,A)
+ g=f((np.sqrt(.5*x)+np.sqrt(y))**2,B)
+ G=.5*(A-e + np.sqrt((A-e)**2+4*d*e)) if d>=A else .5*(d-g + np.sqrt((d-g)**2+4*g*A))
+ return .5*x+max(G,y+np.sqrt(e*g)),d,e,g,G
+
+07:38:37 registration
+cat >>materials/gate.md <<'MD'
+
+Third analytical check. Compare the common-control subspace dₑ=dₒ against the certified upper witness 11.538703. Use scalar weighted estimates with the same mass weight on both speeds. Require a rigorous lower bound strictly above 11.54 on this subspace, and if successful exhibit an explicit positive L² neighborhood with the same exclusion. Exploratory minimization can guide choices but does not decide feasibility.
+MD
+
+07:38:44 exploratory output excerpt
+3.6195759463866164 7.271278586058
+3.921072442208368 [0.06810999 3.10437093] (np.float64(3.921072442208368), np.float64(6.48578286463809), np.float64(0.40001678550749276), np.float64(1.5312744062865116), np.float64(3.8870174491331855))
+
+07:39:36 first verification code excerpt
+def exclude(l,h,p,r):
+        if l>2*cost/3:return True
+        S=cost/3-l/2
+        if p>S:return True
+        A=upper_root(r)
+        H=upper_root(h/2)
+        E=lower(0,(A+eps)**2)
+        G=lower(1,(A+eps+H)**2)
+        if (upper_root(S-p)+eps*Q(578,1000))**4<E*G:return True
+        for t in splits:
+            R=(upper_root(S-(1-t*t)*p)+eps)**2
+            B=lower(0,((1-t)*A)**2) if t<1 else slow
+            C=lower(1,((1-t)*A+H)**2)
+            if R<min(B,C):return True
+            if B<=R<C and R*(R-B)<E*(C-R):return True
+            if C<=R<B and R*(R-C)<G*(B-R):return True
+        return False
+
+07:41:13 split exploration output excerpt
+0 [0.09058432 2.31283806] 12.184562141694506 0.8250000000000001 3.441216926446899 4.016228555478681
+0.01 [0.09052051 2.29126954] 12.060350950433062 0.8250000000000001 3.4032344549815066 3.9748567289914987
+0.03 [0.08644585 2.24778555] 11.813826938270887 0.8250000000000001 3.3290107477831503 3.894719389759322
+0.05 [0.08143751 2.20853318] 11.569871761829479 0.8375 3.2580340730137536 3.815905164231195
+
+07:41:31 refinement code excerpt
+def residual(s):
+            if not tight:return (s*A+upper_root(h/2))**2
+            return s*s*r+Q(48,100)*h+Q(672,1000)*s*upper_root(r*h)''')
+
+07:41:31 refined run
+await eval(load('or9run'))('parity.py >parity.txt 2>&1; cat parity.txt',1,{yield_time_ms:100})
+
+07:41:46 verification output
+excluded A <= 47/4 for epsilon <= 0 boxes 541 depth 11
+excluded A <= 577/50 for epsilon <= 1/100 boxes 149 depth 7
+excluded A <= 1217/100 for epsilon <= 0 boxes 3193 depth 12
+excluded A <= 577/50 for epsilon <= 51/1000 boxes 2285 depth 10
+
+07:42:56 proof write excerpt
+Now fix a split parameter $0<t\\le1$. For this paragraph t denotes the split only. Use
+$$
+ b=\\sqrt{t^2 a^2+r^2}+\\|K\\|_{\\rm op},\\qquad
+ R=\\left(\\sqrt{S-(1-t^2)y}+e\\right)^2\\ge\\|b\\|_2^2 .
+$$
+Retain the diagonal coefficients $H_1+(1-t)a$ and $H_2-(1-t)a$ on the left of the transformed equations. The remaining two-component forcing is bounded in length by $b|W|$. This uses the exact norm $\\sqrt{t^2a^2+r^2}$ of the traceless matrix with diagonal entries $\\pm t a$, preserved after the change of phases. It includes the full conjugate term in the bound. Add (10) at both speeds with $v_j$ the corresponding forcing divided by $\\sqrt b$, zero where b vanishes. Normalize the two intensities $\\int b|W_j|^2$ by their sum. The sum is positive, since otherwise the remaining forcing vanishes identically and uniqueness gives zero in both channels.
+
+07:43:09 additional test registration
+cat >> materials/gate.md <<'MD'
+
+The separate upper search now supplies a candidate below 10.63. Repeat the split test at cost 10.63 to bound the minimum L² mismatch at this scale. Explore the numerical threshold, then require the rational checker to exclude every box. This is a consequence of the same inequalities.
+MD
+
+07:43:09 additional checker line
+verify(Q(1063,100),Q(127,1000),split,True)
+
+07:45:17 independent replay output excerpts
+excluded A <= 47/4 for epsilon <= 0 boxes 541 depth 11
+excluded A <= 577/50 for epsilon <= 1/100 boxes 149 depth 7
+excluded A <= 1217/100 for epsilon <= 0 boxes 3193 depth 12
+excluded A <= 577/50 for epsilon <= 51/1000 boxes 2285 depth 10
+excluded A <= 1063/100 for epsilon <= 127/1000 boxes 1581 depth 10

@@ -1,0 +1,2 @@
+verified J >= 2119/500 boxes 185 max depth 8
+The proof bounds the infimum, without identifying an extremizer.

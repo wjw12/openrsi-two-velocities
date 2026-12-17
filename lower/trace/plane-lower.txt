@@ -1,0 +1,137 @@
+Selected Codex tool record for the plane lower bound · 17 December 2026 UTC
+Private machine paths, identity, unrelated tasks, intermediate material and
+setup wrappers omitted. or9run uses Python with single-threaded BLAS.
+The first two minimizations were numerical exploration. The final rational
+test was fixed after them. See lower.md and floor.py for the full argument.
+
+07:16:50  gate write
+cat >materials/gate.md <<'MD'
+# Plane lower bound
+
+Analytical test, 17 Dec 2026 UTC. For the two unequal velocities, real parity controls and L⁴ distributional solution in C, obtain a proved lower bound valid without a regularity, symmetry, decay or boundary assumption beyond those of the statement. Primary target is 11.438703, bringing the bracket within 0.10 with the existing witness. Independently compare with the current direct floor π c₁/2 and the π² c₁/2 floor conditional on Seo. In particular seek a new unconditional result above the latter. Exact inequalities are required for these comparisons. Numerical experiments can test sharpness only. No measurement uncertainty enters this mathematical check.
+MD
+
+07:17:22  source lookup output
+1. 2026 arXiv Seo: Sharp Dirac--Sobolev inequalities in low dimensions [arXiv:2611.37607] c0 open
+2. 2024 Journal of the Europe… Frank +1: A sharp criterion for zero modes of the Dirac equation [10.4171/jems/1475] c21 open
+
+07:21:10  exploratory run
+import numpy as np
+from scipy.optimize import minimize, minimize_scalar
+A=np.sqrt(4*np.pi*(13-np.sqrt(19))/30)
+B=np.sqrt(4*np.pi*(13+np.sqrt(19))/30)
+def fn(x,a):
+ res=minimize_scalar(lambda t:x*x/np.sinh(t)**2-a*a*2*t/np.sinh(2*t),bounds=(1e-6,13),method='bounded')
+ return np.sqrt(max(0,-res.fun)),res.x
+def fun(p):
+ x,y=p
+ return .5625*(x*x+y*y)-.375*x*y+1.5*fn(x,A)[0]*fn(y,B)[0]
+r=minimize(fun,[A,B/3],bounds=[(0,4),(0,4)])
+print(r,fn(r.x[0],A),fn(r.x[1],B))
+
+07:21:18  output excerpt
+message: CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL
+  success: True
+   status: 0
+      fun: 3.432878290194651
+        x: [ 1.755e+00  1.210e+00]
+      nit: 4
+      jac: [-6.128e-06  8.082e-06]
+     nfev: 15
+     njev: 5
+ hess_inv: <2x2 LbfgsInvHessProduct with dtype=float64> (np.float64(0.6362835399442135), np.float64(1.5228642098065248)) (np.float64(1.7527523368726095), np.float64(0.8587288156473699))
+
+07:23:00  exploratory run
+import numpy as np
+from scipy.optimize import minimize, minimize_scalar
+A=np.sqrt(4*np.pi*(13-np.sqrt(19))/30)
+B=np.sqrt(4*np.pi*(13+np.sqrt(19))/30)
+r=(B/A)**2; delta=(2*r-(r*r+1)/3)/(r*r-1)
+def fn(x,a):
+ res=minimize_scalar(lambda t:x*x/np.sinh(t)**2-a*a*2*t/np.sinh(2*t),bounds=(1e-6,13),method='bounded')
+ return np.sqrt(max(0,-res.fun)),res.x
+for tau in [1,.9,.8,.7,.65,.6,.55,.5,.4,.3]:
+ s1=2-delta+(tau-1)/3
+ s2=2+delta+(1/tau-1)/3
+ def fun(p):
+  x,y=p
+  return x*x/s1+y*y/s2+1.5*fn(x,A)[0]*fn(y,B)[0]
+ u=minimize(fun,[A,B/3],bounds=[(0,4),(0,4)])
+ print(tau,s1,s2,u.fun,u.x,fn(u.x[0],A),fn(u.x[1],B))
+
+07:23:12  output excerpts
+1 1.2293984323834977 2.7706015676165023 4.231563942945165 [0.94865475 1.67399292] (np.float64(1.1671564983244924), np.float64(0.9228890509248633)) (np.float64(1.4211855204121693), np.float64(1.0823118665014615))
+0.9 1.1960650990501644 2.8076386046535395 4.237302447782456 [0.90657252 1.72603282] (np.float64(1.1977383659138978), np.float64(0.8944885919174554)) (np.float64(1.3854183386467), np.float64(1.1081259082015968))
+0.8 1.162731765716831 2.853934900949836 4.238260220892276 [0.86281546 1.78380132] (np.float64(1.229780077110836), np.float64(0.8650125691986682)) (np.float64(1.3460764493890485), np.float64(1.1370519354821311))
+0.7 1.1293984323834976 2.913458710473645 4.232524977624365 [0.81673364 1.84961957] (np.float64(1.2637833541755263), np.float64(0.8339761378420966)) (np.float64(1.301731496982698), np.float64(1.1703902522277065))
+
+07:24:12  check registration
+cat >>materials/gate.md <<'MD'
+
+After deriving the one-dimensional envelope and exploring it numerically, check a concrete consequence by integer arithmetic. For squared diagonal costs X,Y in the common gauge, test whether X/1.174+Y/2.838+1.5√(F₁(X) F₂(Y)) exceeds 4.238 everywhere in the nonnegative quadrant. Use a dyadic subdivision and lower affine estimates for Fⱼ, or report an unresolved box. The threshold was selected after floating-point exploration. This does not change the original sharp-bracket target.
+MD
+
+07:24:12  exact code excerpt
+def good(x,y):
+            f,g = p-q*x,r-s*y
+            cost = Q(x,L)/SX + Q(y,L)/SY
+            return cost>GOAL or Q(9*f*g,4*(D*L)**2) > (GOAL-cost)**2
+        if p>=q*b and r>=s*d and all(good(x,y) for x in (a,b) for y in (c,d)):
+            # Geometric mean of two nonnegative affine functions is concave.
+            continue
+        if b-a <= 1 or d-c <= 1:
+            raise ArithmeticError('unresolved box',a,b,c,d,L)
+
+07:24:12  verification run
+await eval(load("or9run"))('floor.py >floor.txt && cat floor.txt',1,{yield_time_ms:100})
+
+07:24:20  output
+verified J >= 2119/500 boxes 185 max depth 8
+The proof bounds the infimum, without identifying an extremizer.
+
+07:25:37  proof write excerpt
+Apply (1) to $w_s=(e^{s/2}u,e^{-s/2}\\bar v)$ for each real $s$. Its determinant is
+$$
+\\det(w_s,Dw_s)=-2a u\\bar v-(q/N)(|u|^2+|v|^2).
+$$
+Where $uv\\ne0$, set $b=\\log(|u|/|v|)$. The integrand of (1) is bounded above by
+$$
+\\frac{(|a|+(q/N)\\cosh b)^2}{\\cosh^2(b+s)}.
+$$
+At a zero of one component use the limiting formula, at a joint zero take zero. Average over $s\\in[-T,T]$. The average of $1/\\cosh^2(b+s)$ is
+$$
+\\frac{\\sinh(2T)}{2T(\\sinh^2 T+\\cosh^2 b)}.
+$$
+Cauchy–Schwarz on the two numerator terms thus bounds the averaged integrand by
+$$
+\\frac{\\sinh(2T)}{2T}\\left(\\frac{|a|^2}{\\sinh^2 T}+\\frac{q^2}{N^2}\\right).
+$$
+This proves (2), trivial also for $N=0$.
+
+07:25:37  size and time output
+Thu Dec 17 07:25:37 UTC 2026
+6629 materials/lower.md
+
+07:26:23  proof write excerpt
+It remains to exploit the annihilation property. At frequencies $(\\xi,\\eta)$ dual to $(t,X)$, put $\\lambda_j=\\xi^2+c_j^2\\eta^2$. Testing against the independent imaginary changes forces $\\widehat z_j$ parallel to $(\\xi,c_j\\eta)$ almost everywhere. Testing against the common real change then gives
+$$
+\\widehat z_j=(\\xi,c_j\\eta) H/\\lambda_j
+$$
+for a common complex scalar $H$ off frequency zero. Thus by Plancherel it is enough to prove
+$$
+x^2+y^2-\\tfrac23 xy\\le(\\tfrac23-\\delta)x+(\\tfrac23+\\delta)y,
+\\quad x=\\xi^2/\\lambda_1,\\quad y=\\xi^2/\\lambda_2,\\quad \\delta=0.7705.
+\\tag{6}
+$$
+Indeed for $\\xi\\ne0$ this becomes the remaining quadratic estimate after multiplication by $|H|^2/\\xi^2$, since $1+\\tau/3+2/3-\\delta\\le s_1$ and $1+1/(3\\tau)+2/3+\\delta\\le s_2$. When $x=y$ the inequality follows directly. Otherwise put $a=(c_2/c_1)^2$, $r=x/y$. The largest permitted $\\delta$ at this frequency is
+$$
+\\frac{2[x(1-x)+y(1-y)]-(x-y)^2}{3(x-y)}
+=\\frac{r+a/r-(a+1)/3}{a-1}
+\\ge\\frac{2\\sqrt a-(a+1)/3}{a-1}
+=\\frac{131}{39\\sqrt{19}}>0.7705.
+$$
+The equality uses $y=x/(a-(a-1)x)$. This proves (6), (5) and the distance bound (4).
+
+07:26:23  size and time output
+13117 materials/lower.md
+Thu Dec 17 07:26:23 UTC 2026

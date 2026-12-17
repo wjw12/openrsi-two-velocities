@@ -1,0 +1,2 @@
+mean grid 112 lines per speed 177
+verified J >= 459/100 boxes 125 max depth 7

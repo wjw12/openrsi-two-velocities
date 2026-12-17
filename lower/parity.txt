@@ -1,0 +1,5 @@
+excluded A <= 47/4 for epsilon <= 0 boxes 541 depth 11
+excluded A <= 577/50 for epsilon <= 1/100 boxes 149 depth 7
+excluded A <= 1217/100 for epsilon <= 0 boxes 3193 depth 12
+excluded A <= 577/50 for epsilon <= 51/1000 boxes 2285 depth 10
+excluded A <= 1063/100 for epsilon <= 127/1000 boxes 1581 depth 10
