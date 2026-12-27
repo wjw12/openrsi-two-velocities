@@ -45,3 +45,7 @@ The first registered search **failed** the 11.8 cutoff at 11.80121. The expanded
 The later [interval enclosure](rigor.md) bounds the fixed trial cost independently of grid convergence.
 
 [Problem statement and sources](problem.md) · [Work log](log.md) · [Selected Codex tool records](trace/excerpts.txt)
+
+## License
+
+The author’s original code, text, data and agent trajectories in this revision are licensed under [MIT + No Capture v1.1 (MITNC-1.1)](LICENSE). Third-party materials retain their own terms. Earlier grants and Physics Commons submission terms remain unchanged.
